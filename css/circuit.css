@@ -1,0 +1,36 @@
+/* The circuit drawing.  The SVG export uses this file too. */
+.circuit { display: block; overflow: visible; font-family: "Plex Sans", "IBM Plex Sans", system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
+.circuit .wire-line { stroke: var(--wire); stroke-width: 1.3; }
+.circuit .ket { font: 400 17px "STIX", "STIX Two Text", serif; fill: var(--ink); }
+.circuit .wire-name { font-size: 12px; fill: var(--ink3); }
+.circuit .wire-delete { opacity: 0; cursor: pointer; } .circuit .wire-delete circle { fill: var(--bad); } .circuit .wire-delete path { stroke: var(--panel); stroke-width: 1.8; stroke-linecap: round; } .circuit .wire-delete:hover, .circuit .wire-delete:focus-visible { opacity: 1; }
+.circuit .empty-hint { font-size: 14px; fill: var(--ink3); }
+.circuit .op { cursor: grab; touch-action: none; outline: none; }
+.circuit .link { stroke: var(--ink); stroke-width: 1.5; } .circuit .link-hit { stroke: transparent; stroke-width: 18; }
+.circuit .hit { fill: transparent; stroke: none; }
+.circuit .dot circle:not(.hit) { fill: var(--ink); } .circuit .open circle:not(.hit) { fill: var(--panel); stroke: var(--ink); }
+.circuit .plus circle { fill: var(--gate); stroke: var(--ink); stroke-width: 1.5; } .circuit .plus path, .circuit .cross path { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.circuit .body { fill: var(--gate); stroke: var(--ink); stroke-width: 1.2; }
+.circuit .name { font-size: 13px; font-weight: 600; fill: var(--ink); } .circuit .name.small { font-size: 12px; }
+.circuit .rotation .name:not(.small) { font-size: 11.5px; }
+.circuit .chip rect { fill: var(--free); transition: fill .12s; } .circuit .chip text { font: 400 13.5px "STIX", "STIX Two Text", serif; fill: var(--ink); } .circuit .mid .chip rect { stroke: var(--ink); stroke-width: 1; }
+.circuit .chip.fixed rect { fill: none; } .circuit .chip.data rect { fill: none; stroke: var(--ink3); stroke-width: 1; stroke-dasharray: 3 2; }
+.circuit .chip.frozen rect { fill: var(--fz-bg); stroke: var(--fz); stroke-width: 1.2; stroke-dasharray: 3 2; } .circuit .chip.frozen text { fill: var(--fz-ink); }
+.circuit .chip.tied rect { fill: var(--td-bg); stroke: var(--td); stroke-width: 1.2; } .circuit .chip.tied text { fill: var(--td-ink); }
+.circuit .chip.combination rect, .circuit .chip.combo rect { stroke: var(--cb); stroke-width: 2; } .circuit .chip.combination rect { fill: var(--cb-bg); } .circuit .chip.combination text { fill: var(--cb-ink); }
+.circuit .pv.frozen { fill: var(--fz); } .circuit .pv.tied { fill: var(--td); } .circuit .pv.combination { fill: var(--cb); }
+.circuit .op:hover .body, .circuit .op:hover .plus circle { stroke-width: 2; }
+.circuit .selected .body, .circuit .selected .plus circle { stroke: var(--focus); stroke-width: 2.6; } .circuit .selected .link { stroke: var(--focus); stroke-width: 2.6; } .circuit .selected .dot circle:not(.hit) { fill: var(--focus); } .circuit .selected .cross path { stroke: var(--focus); stroke-width: 2.6; }
+.circuit .op:focus-visible .body, .circuit .op:focus-visible .plus circle { stroke: var(--focus); stroke-width: 3; }
+.circuit .ghost { opacity: .55; } .circuit.will-delete { opacity: .6; } .circuit.armed, .circuit.armed .op { cursor: copy; }
+.circuit.dimmed .op { opacity: .38; } .circuit.dimmed .op:has(.lit) { opacity: 1; } .circuit.dimmed .op:has(.lit) .chip:not(.lit) { opacity: .4; }
+.circuit .arc { fill: none; stroke: var(--td); stroke-width: 1.8; pointer-events: none; } .circuit .arc.combination { stroke: var(--cb); } .circuit .arc.frozen { stroke: var(--fz); }
+.circuit .marquee { fill: var(--focus); fill-opacity: .1; stroke: var(--focus); pointer-events: none; }
+.circuit .divider { stroke: var(--line2); stroke-dasharray: 2 4; }
+.circuit .coef { font-size: 11px; fill: var(--ink2); cursor: pointer; } .circuit .out-name { font-size: 11px; fill: var(--ink3); } .circuit .bracket { fill: none; stroke: var(--line2); }
+.circuit .cell, .circuit .add-term { cursor: pointer; outline: none; }
+.circuit .cell rect { fill: var(--panel); stroke: var(--line2); } .circuit .cell.on rect { fill: var(--solid); stroke: var(--solid); } .circuit .cell text { font: 500 15px "STIX", "STIX Two Text", serif; fill: var(--on-solid); } .circuit .cell.id circle { fill: var(--wire); }
+.circuit .cell:hover rect, .circuit .add-term:hover rect { stroke: var(--ink); } .circuit .cell:focus-visible rect, .circuit .cell.drop rect, .circuit .add-term:focus-visible rect { stroke: var(--focus); stroke-width: 3; }
+.circuit .meter path { fill: none; stroke: var(--ink3); stroke-width: 1.6; stroke-linecap: round; } .circuit .meter.on path { stroke: var(--on-solid); }
+.circuit .add-term rect { fill: transparent; stroke: var(--line2); stroke-dasharray: 3 3; } .circuit .add-term path { stroke: var(--ink2); stroke-width: 1.5; fill: none; }
+.circuit .any { fill: none; stroke: var(--line2); stroke-dasharray: 3 3; }

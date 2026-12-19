@@ -1,0 +1,8 @@
+{
+  "name": "pqc-conservation-laws",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Web application that finds the conservation laws of parameterized quantum circuits.",
+  "scripts": { "test": "node tests/run.mjs", "start": "python3 -m http.server 8000" }
+}

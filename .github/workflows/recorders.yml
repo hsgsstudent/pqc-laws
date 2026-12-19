@@ -1,0 +1,27 @@
+# Compare the recorders and the code export with the newest PennyLane and Qiskit.
+# This job is separate, because a new version of a library must not stop the page.
+name: Recorders
+
+on:
+  push:
+    branches: [main]
+    paths: ["py/**", "js/gates.js", "js/codegen.js", "tests/recorders/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install pennylane qiskit scipy networkx
+      - run: python tests/recorders/run.py
