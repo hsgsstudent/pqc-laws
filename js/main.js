@@ -192,7 +192,7 @@ class App {
     this.selection = new Set(); this.panel = null;
     this.store.set({ ...s, name });
     this.canvas.zoom = 1; this.canvas.render();
-    if (this.canvas.W > this.canvas.scroller.clientWidth) this.canvas.setZoom(Math.max(0.6, (this.canvas.scroller.clientWidth - 24) / this.canvas.W));
+    if (this.canvas.W > this.canvas.scroller.clientWidth) this.canvas.setZoom(Math.max(0.55, (this.canvas.scroller.clientWidth - 24) / this.canvas.W));
     this.canvas.scroller.scrollLeft = 0;
   }
   saveCode(text) { memory.set("code", text); }
@@ -215,7 +215,7 @@ class App {
     const tab = (id) => { for (const t of ["gates", "code"]) { $(`#tab-${t}`).setAttribute("aria-selected", String(t === id)); $(`#${t}`).hidden = t !== id; } document.body.classList.toggle("with-code", id === "code"); if (id === "code") { this.arm(null); this.code.refresh(); } };
     on("#tab-gates", () => tab("gates")); on("#tab-code", () => tab("code")); this.showTab = tab;
     // menus
-    $("#menu-examples .menu").append(...EXAMPLES.map((x) => h("button", { type: "button", onclick: () => { this.store.set({ ...x.make(), name: x.name }); this.selection = new Set(); this.panel = null; this.inspector.render(true); this.canvas.zoom = 1; this.canvas.render(); if (this.canvas.W > this.canvas.scroller.clientWidth) this.canvas.setZoom(Math.max(0.6, (this.canvas.scroller.clientWidth - 24) / this.canvas.W)); this.canvas.scroller.scrollLeft = 0; } }, h("b", null, x.name), h("small", null, x.note))));
+    $("#menu-examples .menu").append(...EXAMPLES.map((x) => h("button", { type: "button", onclick: () => { this.store.set({ ...x.make(), name: x.name }); this.selection = new Set(); this.panel = null; this.inspector.render(true); this.canvas.zoom = 1; this.canvas.render(); if (this.canvas.W > this.canvas.scroller.clientWidth) this.canvas.setZoom(Math.max(0.55, (this.canvas.scroller.clientWidth - 24) / this.canvas.W)); this.canvas.scroller.scrollLeft = 0; } }, h("b", null, x.name), h("small", null, x.note))));
     const need = (f) => () => { if (this.result) f(this.result); else toast("This circuit has no result at this time.", true); };
     const item = (name, note, f) => h("button", { type: "button", onclick: f }, h("b", null, name), h("small", null, note));
     $("#menu-export .menu").append(
