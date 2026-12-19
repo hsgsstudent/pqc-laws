@@ -1,0 +1,37 @@
+PQC Laws
+
+Copyright (c) 2026 hsgsstudent. All rights reserved.
+
+This is not an open-source license.
+
+1. Software. In this license, "Software" is all files of this repository: the source code, the page, the texts, the
+   drawings and the tests. The third-party files in section 6 are not part of the Software.
+
+2. Use of the page. You can open the page that the copyright holder publishes, and you can use all its functions at no
+   cost. Your browser can make the temporary copies that are necessary for this use.
+
+3. Your results. The copyright holder has no claim to the circuits that you design or to the laws that the page
+   calculates. You can use, change and publish the files and the code that you export from the page, for each purpose.
+
+4. All other use. Without written permission from the copyright holder, you must not:
+
+   a. copy the Software or a part of it, in original form or in changed form
+   b. change or translate the Software, or make other work from it
+   c. publish, host, distribute, sell, rent or sublicense the Software or a part of it
+   d. use the Software or a part of it in other software, or in a service
+   e. remove this license or the copyright notice.
+
+5. GitHub. The Terms of Service of GitHub let users of GitHub see this repository, and let them fork it on GitHub. This
+   license does not remove these rights. A fork gives no more rights to the Software.
+
+6. Third-party files. The fonts in the folder `fonts/` have the SIL Open Font License 1.1. The license texts are in that
+   folder. The browser gets Pyodide and NumPy from a different server, and these programs have their own licenses.
+
+7. No warranty. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+   LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+   THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+   OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+8. Law. This license does not remove rights that the law gives you and that a license cannot remove.
+
+To ask for permission, write to viet.quantum.ttp1@gmail.com.

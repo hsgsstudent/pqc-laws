@@ -8,6 +8,8 @@ import { EXAMPLES, READOUTS, BLOCKS } from "../js/blocks.js";
 import { normalise, toIR, serialise, deserialise, variablesOf, range, layout, insertionIndex } from "../js/model.js";
 import { toPennyLane, toQiskit, lawsToLatex, lawsToCsv, lawsToJson, reducedCode } from "../js/codegen.js";
 import { encodeLink, decodeLink } from "../js/share.js";
+import { compose } from "../js/ui/feedback.js";
+import { FEEDBACK_EMAIL } from "../js/config.js";
 
 let failed = 0, total = 0;
 function test(name, fn) {
@@ -125,6 +127,14 @@ await test("exports contain all parts", () => {
     same(JSON.parse(lawsToJson(r, names)).laws.length, r.q, e.id);
   }
   same(READOUTS.length > 5 && BLOCKS.length > 8, true, "palette");
+});
+await test("feedback email", () => {
+  const to = "a@example.com", mail = compose({ to, type: "Idea", text: "  x & y = 1?\nθ #2 ", link: "https://example.com/#c=z1" }), m = new URL(mail.mailto), g = new URL(mail.gmail);
+  same([m.pathname, m.searchParams.get("subject"), m.searchParams.get("body")], [to, "PQC Laws: Idea", "x & y = 1?\r\nθ #2\r\n\r\nCircuit: https://example.com/#c=z1"], "address for an email program");
+  same([g.searchParams.get("to"), g.searchParams.get("su"), g.searchParams.get("body")], [to, "PQC Laws: Idea", "x & y = 1?\nθ #2\n\nCircuit: https://example.com/#c=z1"], "address for Gmail");
+  const long = compose({ to, type: "Problem", text: "a".repeat(5000), link: "b".repeat(9000) });
+  same([long.mailto, long.gmail === null, long.body.length < 5200], [null, false, true], "long message");
+  if (!/^[^@\s]+@[^@\s]+\.[a-z]+$/.test(FEEDBACK_EMAIL)) throw new Error("The address for feedback is not correct.");
 });
 console.log(`${total - failed} of ${total} tests are correct.`);
 process.exit(failed ? 1 : 0);

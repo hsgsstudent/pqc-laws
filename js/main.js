@@ -1,4 +1,6 @@
+// Copyright (c) 2026 hsgsstudent. All rights reserved. See the file LICENSE.
 // The application: it connects the circuit model, the panels and the calculation thread.
+import { Feedback } from "./ui/feedback.js";
 import { $, h, icon, toast, download, letter } from "./ui/dom.js";
 import { Canvas } from "./ui/canvas.js";
 import { Palette } from "./ui/palette.js";
@@ -228,8 +230,10 @@ class App {
     $("#file").addEventListener("change", async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { this.store.set(deserialise(JSON.parse(await f.text()))); } catch { toast("The file does not have a correct circuit.", true); } });
     for (const d of document.querySelectorAll("details.drop")) d.addEventListener("click", (e) => { if (e.target.closest(".menu button")) d.open = false; });
     document.addEventListener("pointerdown", (e) => { for (const d of document.querySelectorAll("details.drop[open]")) if (!d.contains(e.target)) d.open = false; });
+    const link = async () => `${location.origin}${location.pathname}#c=${await encodeLink(serialise(this.store.state))}`;
+    this.feedback = new Feedback(link);
     on("#share", async () => {
-      const url = `${location.origin}${location.pathname}#c=${await encodeLink(serialise(this.store.state))}`;
+      const url = await link();
       if (url.length > 30000) { toast("This circuit is too large for a link. Use Export, then Circuit file.", true); return; }
       try { await navigator.clipboard.writeText(url); toast("The link to this circuit is on the clipboard."); } catch { prompt("Copy this link:", url); }
     });
@@ -241,7 +245,7 @@ class App {
   }
   keys() {
     document.addEventListener("keydown", (e) => {
-      if (e.target.matches?.("input, textarea, select") || $("#help-dialog").open) return;
+      if (e.target.matches?.("input, textarea, select") || $("dialog[open]")) return;
       const cmd = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
       if (cmd && k === "z") { e.preventDefault(); if (e.shiftKey) this.store.redo(); else this.store.undo(); return; }
       if (cmd && k === "y") { e.preventDefault(); this.store.redo(); return; }

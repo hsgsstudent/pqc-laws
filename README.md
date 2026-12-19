@@ -21,36 +21,7 @@ training. If a circuit has *p* parameters and *q* laws, *p − q* partial deriva
 - Train the circuit in the browser, and compare the laws with the movement of the parameters.
 - Export the circuit to PennyLane, Qiskit, SVG or JSON. Export the laws to LaTeX, CSV or JSON.
 - Copy a link that contains the full circuit.
-
-## How to run the page on your computer
-
-```bash
-python3 -m http.server 8000
-```
-
-Then open `http://localhost:8000` in a browser. Do not open `index.html` as a file, because browsers do not load
-JavaScript modules from a file.
-
-There is no build step. The page has no JavaScript dependencies.
-
-## How to put the page on GitHub Pages
-
-1. Make a new repository on GitHub. Do not add files to it.
-2. Put the contents of this folder at the top level of the repository. The folder `.github` must be at the top level.
-
-   ```bash
-   git init -b main
-   git add .
-   git commit -m "Add the web page"
-   git remote add origin https://github.com/<account>/<repository>.git
-   git push -u origin main
-   ```
-
-3. On GitHub, open **Settings > Pages**. Set **Source** to **GitHub Actions**.
-4. Open **Actions > Pages**, and click **Run workflow**.
-
-The page is then at `https://<account>.github.io/<repository>/`. After this, each push to `main` runs the tests and
-updates the page. If a test fails, the page does not change.
+- Send feedback to the author by email.
 
 ## Results and their limits
 
@@ -101,6 +72,8 @@ If the page cannot use a part of the code, it shows a message with the line numb
 ## Privacy and external files
 
 - The page does not send the circuit or the code to a server. It has no cookies and no statistics.
+- The feedback form writes an email, and you send it from your own mailbox. The email contains a link to your circuit
+  only if you select this option.
 - The browser keeps the last circuit in its local storage.
 - A link contains the circuit after the sign `#`. Browsers do not send this part to the server.
 - When you run Python code for the first time, the browser gets Pyodide and NumPy from `cdn.jsdelivr.net`. The download
@@ -125,9 +98,10 @@ js/
 ├── expr.js, gates.js    expressions for angles, and the gate library
 ├── blocks.js            blocks, readouts and examples
 ├── codegen.js           PennyLane, Qiskit, LaTeX, CSV and JSON text
+├── config.js            the email address for feedback
 ├── importer.js, py-worker.js   the connection to Python
 ├── engine/              Pauli strings, Clifford gates, simulator, law finder and training
-└── ui/                  circuit editor, palette, inspector, results and code editor
+└── ui/                  circuit editor, palette, inspector, results, code editor and feedback form
 py/                      replacement libraries that record PennyLane and Qiskit code
 tests/
 ├── run.mjs              tests of the engine, the model and the exports
@@ -135,7 +109,29 @@ tests/
 .github/workflows/       tests and GitHub Pages
 ```
 
-## Tests
+## Instructions for the maintainers
+
+These instructions are for persons who have permission from the copyright holder. See the license below.
+
+### How to run the page
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open `http://localhost:8000` in a browser. Do not open `index.html` as a file, because browsers do not load
+JavaScript modules from a file. There is no build step, and the page has no JavaScript dependencies.
+
+### How to publish the page
+
+Each push to `main` runs the tests and updates the page. If a test fails, the page does not change. The workflow is in
+`.github/workflows/pages.yml`. In **Settings > Pages**, the **Source** must be **GitHub Actions**.
+
+### How to change the address for feedback
+
+Change `FEEDBACK_EMAIL` in `js/config.js`. If the address is empty, the page does not show the feedback form.
+
+### Tests
 
 ```bash
 node tests/run.mjs
@@ -157,7 +153,11 @@ in the `Content-Security-Policy` line. If the values are different, the browser 
 
 ## License
 
-You can use the page freely. The source code does not have a license at this time, thus you do not have permission to copy
-or change it. A license will come later.
+Copyright (c) 2026 hsgsstudent. All rights reserved. This project is not open source at this time.
 
-The fonts IBM Plex and STIX Two have the SIL Open Font License. The folder `fonts/` contains the license texts.
+- You can use the page at no cost. The circuits, the laws and the code that you export are yours.
+- You do not have permission to copy, change, publish or use the source code in other work.
+
+The file [LICENSE](LICENSE) has the full text. To ask for permission, write to
+<viet.quantum.ttp1@gmail.com>. The fonts IBM Plex and STIX Two have the SIL Open Font License. The folder `fonts/`
+contains their license texts.
