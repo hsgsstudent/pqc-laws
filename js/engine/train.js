@@ -1,5 +1,5 @@
-// Train the circuit on a small teacher task.  The check compares the laws with the movement of the parameters,
-// and it compares Adam with p partial derivatives with Adam with p - q partial derivatives.
+// Train the circuit on a small teacher task.  The check compares the training with p partial derivatives and the training
+// with p - q partial derivatives.  It also calculates how well the laws agree with the partial derivatives at each step.
 import { Probe, rng } from "./sim.js";
 
 export const MAX_TRAIN_QUBITS = 10;
@@ -36,9 +36,9 @@ export function train(ir, res, { optimizer = "adam", lr = 0.05, steps = 100, see
     return { loss, g };
   }
   const runner = (reduced) => {
-    const theta = Float64Array.from(start), m = new Float64Array(p), v = new Float64Array(p), loss = [], drift = { exact: [], combination: [] }, move = [];
+    const theta = Float64Array.from(start), m = new Float64Array(p), v = new Float64Array(p), loss = [], drift = [], move = [], size = [], error = [];
     return {
-      loss, drift, move, theta,
+      loss, drift, move, size, error, theta,
       step(t) {
         const L = lossAndGradient(theta);
         let g = L.g;
@@ -50,14 +50,13 @@ export function train(ir, res, { optimizer = "adam", lr = 0.05, steps = 100, see
         let far = 0;
         for (let i = 0; i < p; i++) far = Math.max(far, Math.abs(theta[i] - start[i]));
         move.push(far);
-        const worst = { exact: 0, combination: 0 };
+        let moved = 0, wrong = 0;                       // each law is constant, and the same sum of derivatives is zero
         for (const l of res.laws) {
-          let d = 0, n = 0;
-          for (const [i, c] of l.v) { d += c * (theta[i] - start[i]); n += c * c; }
-          const k = l.kind === "combination" ? "combination" : "exact";
-          worst[k] = Math.max(worst[k], Math.abs(d) / Math.sqrt(n));
+          let d = 0, s = 0, n = 0;
+          for (const [i, c] of l.v) { d += c * (theta[i] - start[i]); s += c * L.g[i]; n += c * c; }
+          moved = Math.max(moved, Math.abs(d) / Math.sqrt(n)); wrong = Math.max(wrong, Math.abs(s) / Math.sqrt(n));
         }
-        drift.exact.push(worst.exact); drift.combination.push(worst.combination);
+        drift.push(moved); error.push(wrong); size.push(L.g.reduce((a, x) => Math.max(a, Math.abs(x)), 0));
         for (let i = 0; i < p; i++) {
           if (optimizer === "sgd") { theta[i] -= lr * g[i]; continue; }
           m[i] = 0.9 * m[i] + 0.1 * g[i]; v[i] = 0.999 * v[i] + 0.001 * g[i] * g[i];
@@ -75,5 +74,5 @@ export function train(ir, res, { optimizer = "adam", lr = 0.05, steps = 100, see
   }
   let gap = 0;
   for (let i = 0; i < p; i++) gap = Math.max(gap, Math.abs(full.theta[i] - few.theta[i]));
-  return { steps: done, loss: full.loss, lossFew: few.loss, move: full.move, exact: full.drift.exact, combination: full.drift.combination, gap, optimizer, lr, outputs: outs.length, inputs: inputs.length };
+  return { steps: done, loss: full.loss, lossFew: few.loss, move: full.move, drift: full.drift, size: full.size, error: full.error, gap, optimizer, lr, outputs: outs.length, inputs: inputs.length };
 }

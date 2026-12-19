@@ -265,7 +265,7 @@ export function analyse(ir, { onProgress, force } = {}) {
   let residual = null;
   if (ir.n <= 10 && p > 0 && laws.length && ir.ops.length * (1 << ir.n) < 3e6) residual = lawResidual(ir, laws);
   return result(S, {
-    p, q: laws.length, qAdam: laws.filter((l) => l.kind !== "combination").length, laws, I: rec.I, R: rec.rows,
+    p, q: laws.length, laws, I: rec.I, R: rec.rows,
     method, status, notes, shared, residual, samples: spanInfo?.samples ?? null, ms: performance.now() - t0,
   });
 }

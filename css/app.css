@@ -86,6 +86,7 @@ input[type="number"] { width: 74px; }
 /* frame */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; }
 .brand { display: flex; align-items: center; gap: 10px; font: 600 17px/1 var(--sans); letter-spacing: -.01em; white-space: nowrap; }
+.id { display: flex; align-items: center; gap: 6px 14px; min-width: 0; } .by { font-size: 13px; color: var(--ink3); white-space: nowrap; } .by a { color: var(--ink2); text-underline-offset: 3px; text-decoration-color: var(--line2); } .by a:hover { color: var(--ink); text-decoration-color: currentColor; }
 .brand .w { stroke: var(--wire); stroke-width: 1.5; } .brand rect { fill: var(--td); } .brand .l { fill: none; stroke: var(--td); stroke-width: 2; }
 .tools { display: flex; align-items: center; gap: 8px; }
 .app { flex: 1; min-height: 0; display: grid; grid-template-columns: 236px minmax(0, 1fr) 392px; gap: 10px; padding: 0 10px 10px; }
@@ -200,9 +201,9 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
 
 /* charts */
 .plot figcaption { font-weight: 600; font-size: 13.5px; } .legend { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12.5px; color: var(--ink2); margin: 2px 0 4px; } .legend li { display: inline-flex; align-items: center; gap: 6px; }
-.key { display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--ink3); } .key.dash { border-top-style: dashed; } .key.move { border-color: var(--ink); } .key.frozen { border-color: var(--fz); } .key.tied { border-color: var(--td); } .key.combination { border-color: var(--cb); }
+.key { display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--ink3); } .key.dash { border-top-style: dashed; } .key.move { border-color: var(--ink); } .key.wide { border-top-width: 5px; border-color: var(--line2); border-radius: 2px; } .key.frozen { border-color: var(--fz); } .key.tied { border-color: var(--td); } .key.combination { border-color: var(--cb); }
 .chart-box { position: relative; } .chart { display: block; width: 100%; height: auto; } .chart text { font: 400 10.5px var(--sans); fill: var(--ink3); font-variant-numeric: tabular-nums; } .chart .grid { stroke: var(--line); } .chart .cross { stroke: var(--line2); }
-.series { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; } .series.dash { stroke-dasharray: 5 5; } .series.frozen { stroke: var(--fz); } .series.tied { stroke: var(--td); } .series.combination { stroke: var(--cb); } .dot { fill: var(--ink); stroke: var(--panel); stroke-width: 2; } .dot.frozen { fill: var(--fz); } .dot.tied { fill: var(--td); } .dot.combination { fill: var(--cb); }
+.series { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; } .series.dash { stroke-dasharray: 5 5; } .series.wide { stroke: var(--line2); stroke-width: 5; stroke-linecap: round; } .series.frozen { stroke: var(--fz); } .series.tied { stroke: var(--td); } .series.combination { stroke: var(--cb); } .dot { fill: var(--ink); stroke: var(--panel); stroke-width: 2; } .dot.frozen { fill: var(--fz); } .dot.tied { fill: var(--td); } .dot.combination { fill: var(--cb); }
 .tip { position: absolute; top: 4px; display: grid; gap: 2px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); box-shadow: var(--shadow); font-size: 12.5px; pointer-events: none; white-space: nowrap; font-variant-numeric: tabular-nums; } .tip span { display: flex; align-items: center; gap: 6px; } .tip small { color: var(--ink3); }
 
 /* messages */

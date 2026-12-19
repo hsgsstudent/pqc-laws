@@ -108,9 +108,9 @@ export function lawsToLatex(res, names) {
   const line = (l) => `  ${l.v.map(([i, c], k) => `${k ? (c < 0 ? " - " : " + ") : c < 0 ? "-" : ""}${coefText(c)}${coefText(c) ? "\\," : ""}${texName(names[i])}`).join("")} &= \\mathrm{const}`;
   return `% ${res.q} conservation laws for ${res.p} parameters\n\\begin{align*}\n${res.laws.map(line).join(" \\\\\n")}\n\\end{align*}\n`;
 }
-export const lawsToCsv = (res, names) => `law,kind,expression,holds_with_adam\n${res.laws.map((l, k) => `${k + 1},${l.kind},"${lawText(l, names)}",${l.kind !== "combination"}`).join("\n")}\n`;
+export const lawsToCsv = (res, names) => `law,kind,expression\n${res.laws.map((l, k) => `${k + 1},${l.kind},"${lawText(l, names)}"`).join("\n")}\n`;
 export const lawsToJson = (res, names) => JSON.stringify({
-  parameters: names, p: res.p, q: res.q, q_adam: res.qAdam, status: res.status, method: res.method,
+  parameters: names, p: res.p, q: res.q, status: res.status, method: res.method,
   laws: res.laws.map((l) => ({ kind: l.kind, coefficients: Object.fromEntries(l.v.map(([i, c]) => [names[i], c])) })),
   measured: res.I.map((i) => names[i]), reconstruction: Object.fromEntries(res.R.map((row, b) => [names[b], Object.fromEntries(row.map(([j, c]) => [names[res.I[j]], c]))])),
 }, null, 1);

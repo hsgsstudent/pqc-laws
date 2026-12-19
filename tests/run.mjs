@@ -82,24 +82,26 @@ await test("the two methods agree on random circuits", () => {
     const ir = toIR(normalise({ n, ops, wires: null, setting: "operator", readout: t % 4 ? { kind: "pauli", outputs: [[[1, letters.length ? letters : [[0, "Z"]]]]] } : { kind: "probs", wires: [0] } }));
     if (!ir.params.length) continue;
     const a = analyse(ir), b = analyse(ir, { force: "probes" });
-    same([a.q, a.qAdam], [b.q, b.qAdam], `circuit ${t}, ${a.method}`); same(rank([...dense(a), ...dense(b)], a.p), a.q, `law space of circuit ${t}`);
+    const kinds = (x) => ["frozen", "tied", "combination"].map((k) => x.laws.filter((l) => l.kind === k).length);
+    same([a.q, kinds(a)], [b.q, kinds(b)], `circuit ${t}, ${a.method}`); same(rank([...dense(a), ...dense(b)], a.p), a.q, `law space of circuit ${t}`);
     if ((a.residual ?? 0) > 1e-9) throw new Error(`circuit ${t} has the residual ${a.residual}`);
     laws += a.q;
   }
   return `${laws} laws`;
 });
 await test("p - q derivatives give the same training", () => {
-  for (const id of ["strong", "xy", "sqrt", "reupload"]) {
+  for (const id of ["strong", "most", "xy", "sqrt", "reupload"]) {
     const ir = toIR(normalise(EXAMPLES.find((e) => e.id === id).make())), r = analyse(ir);
     for (const optimizer of ["sgd", "adam"]) {
       const t = train(ir, r, { optimizer, steps: 40 });
       if (t.gap > 1e-7) throw new Error(`${id} with ${optimizer}: the difference is ${t.gap}`);
-      if (t.exact.at(-1) > 1e-7) throw new Error(`${id} with ${optimizer}: a law moves by ${t.exact.at(-1)}`);
-      if (id === "xy" && (optimizer === "sgd" ? t.combination.at(-1) > 1e-10 : t.combination.at(-1) < 1e-4)) throw new Error(`the combination law moves by ${t.combination.at(-1)} with ${optimizer}`);
+      const error = Math.max(...t.error), size = Math.max(...t.size);
+      if (error > 1e-12 || size < 1e-3) throw new Error(`${id} with ${optimizer}: the error of the laws is ${error}, and the largest derivative is ${size}`);
+      if (optimizer === "sgd" && t.drift.at(-1) > 1e-10) throw new Error(`${id}: a law moves by ${t.drift.at(-1)}`);
     }
   }
 });
-await test("example circuits", () => { const q = Object.fromEntries(EXAMPLES.map((e) => { const r = analyse(toIR(normalise(e.make()))); return [e.id, [r.p, r.q, r.qAdam]]; })); same([q.strong, q.reupload, q.xy, q.large], [[36, 17, 17], [36, 8, 8], [36, 3, 2], [600, 41, 41]], "p, q and q for Adam"); });
+await test("example circuits", () => { const q = Object.fromEntries(EXAMPLES.map((e) => { const r = analyse(toIR(normalise(e.make()))); return [e.id, [r.p, r.q, r.status]]; })); same([q.strong, q.most, q.reupload, q.xy, q.large], [[36, 17, "complete"], [12, 11, "complete"], [36, 8, "complete"], [36, 3, "complete"], [600, 41, "complete"]], "p, q and status"); same(Object.values(q).every(([p, n]) => n <= p - 1), true, "maximum p - 1"); });
 await test("text of expressions", () => {
   const R = rng(3), leaf = () => [["p", `θ${1 + R.int(3)}`], ["d", "x1"], 1 / 3, -2, Math.PI / 4, 2 * Math.PI, 0.3, 1.7320508][R.int(8)];
   const make = (d) => { const u = R.u(); return d < 1 || u < 0.3 ? leaf() : u < 0.5 ? add(make(d - 1), make(d - 1)) : u < 0.75 ? mul(make(d - 1), make(d - 1)) : u < 0.85 ? ["/", make(d - 1), make(d - 1)] : u < 0.92 ? ["^", make(d - 1), 2] : ["f", "sin", make(d - 1)]; };

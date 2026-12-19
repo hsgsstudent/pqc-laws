@@ -42,8 +42,19 @@ const build = (n, layers, readout, extra = {}) => {
   return { n, ops, readout: typeof readout === "string" ? READOUTS.find((r) => r.id === readout).make(n) : readout, setting: "operator", wires: null, name: "", ...extra };
 };
 const rep = (k, f) => { for (let i = 0; i < k; i++) f(i); };
+/** All rotations of this circuit have the same Pauli string after the fixed gates move to the end.  Thus they are in one class,
+ *  and the circuit has p - 1 laws.  This is the maximum for a readout that depends on the parameters. */
+function oneClass(o, f) {
+  const pauli = (word) => ({ g: "PAULI", w: range(4), pauli: word, a: [["p", f()]] });
+  for (const [a, b] of [[1, 2], [2, 1]]) {
+    o.push(pauli("ZZZZ"), fixed("CNOT", [0, 1]), fixed("CNOT", [3, 2]), makeOp("RZZ", [1, 2], f), fixed("CNOT", [a, b]), makeOp("RZ", [b], f), fixed("H", [b]), makeOp("RX", [b], f),
+      fixed("CNOT", [b, a]), makeOp("RXX", [1, 2], f), fixed("CNOT", [1, 0]), fixed("CNOT", [2, 3]), pauli("XXXX"));
+    if (a === 1) o.push(...range(4).map((q) => fixed("H", [q])));
+  }
+}
 export const EXAMPLES = [
   { id: "strong", name: "Strongly entangling layers", note: "4 qubits, 3 layers, Z on all", make: () => build(4, (o, f) => rep(3, (l) => o.push(...strongLayer(4, f, l))), "zz") },
+  { id: "most", name: "Maximum number of laws", note: "4 qubits, 11 laws for 12 parameters", make: () => build(4, oneClass, "z1") },
   { id: "hea", name: "Hardware-efficient ansatz", note: "4 qubits, RY RZ and CZ, Z on each", make: () => build(4, (o, f) => rep(3, () => o.push(...BLOCKS[1].make(4, f))), "each") },
   { id: "ising", name: "Ising ansatz, free angles", note: "5 qubits, Ising energy", make: () => build(5, (o, f) => rep(3, () => o.push(...BLOCKS[3].make(5, f))), "tfim") },
   { id: "qaoa", name: "QAOA on a ring", note: "Shared angles, sum of ZZ", make: () => build(4, (o, f) => { o.push(...range(4).map((q) => fixed("H", [q]))); rep(3, () => o.push(...BLOCKS[2].make(4, f))); }, { kind: "pauli", outputs: [ring(4).map(([a, b]) => [1, [[Math.min(a, b), "Z"], [Math.max(a, b), "Z"]]])] }, { setting: "state" }) },
@@ -52,7 +63,7 @@ export const EXAMPLES = [
     make: () => build(2, (o) => { let k = 0; rep(3, (l) => { rep(2, (q) => o.push({ g: "Rot", w: [q], a: range(3).map(() => { k++; return ["+", ["*", ["p", `w${k}`], ["d", `x${((k - 1) % 3) + 1}`]], ["p", `b${k}`]]; }) })); if (l < 2) o.push(fixed("CZ", [0, 1])); }); }, "zz"),
   },
   {
-    id: "xy", name: "A law that Adam breaks", note: "XY chain, 4 qubits, 3 layers",
+    id: "xy", name: "A law with four angles", note: "XY chain, 4 qubits, 3 layers",
     make: () => build(4, (o, f) => { rep(2, (l) => o.push(...strongLayer(4, f, l))); o.push(...BLOCKS.find((b) => b.id === "rot").make(4, f)); }, { kind: "pauli", outputs: [chain(4).flatMap(([a, b]) => ["X", "Y"].map((c) => [1, [[a, c], [b, c]]]))] }),
   },
   { id: "sqrt", name: "Gates that are not Clifford", note: "√iSWAP ring, 4 qubits", make: () => build(4, (o, f) => rep(2, () => { o.push(...range(4).map((q) => makeOp("Rot", [q], f))); o.push(...ring(4).map((w) => fixed("SISWAP", w))); }), "zz") },

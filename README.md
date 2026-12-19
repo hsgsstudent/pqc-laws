@@ -2,11 +2,14 @@
 
 **Open the page: <https://hsgsstudent.github.io/pqc-laws/>**
 
+Author: Viet Nguyen ([website](https://hsgsstudent.github.io), [LinkedIn](https://www.linkedin.com/in/justviet/))
+
 PQC Laws is a web page that finds the conservation laws of a parameterized quantum circuit (PQC). You can draw the
 circuit with the mouse, or you can use PennyLane or Qiskit code. All calculations run in the browser. There is no server.
 
-A conservation law is a combination of parameters that training cannot change. The laws also decrease the cost of
-training. If a circuit has *p* parameters and *q* laws, *p − q* partial derivatives give the full gradient.
+A conservation law is a combination of parameters that training cannot change. Each law is also a relation between the
+partial derivatives, thus the laws decrease the cost of training. If a circuit has *p* parameters and *q* laws, *p − q*
+partial derivatives give the full gradient. This is correct for Adam and for all other optimizers.
 
 ## What you can do with the page
 
@@ -18,7 +21,7 @@ training. If a circuit has *p* parameters and *q* laws, *p − q* partial deriva
 - See each law as frozen (one angle), tied (two angles) or combination (other sums). The colors in the circuit show the
   type.
 - Get the list of the *p − q* necessary partial derivatives. Get also the Python code that makes the full gradient.
-- Train the circuit in the browser, and compare the laws with the movement of the parameters.
+- Train the circuit in the browser with *p* and with *p − q* partial derivatives, and compare the results.
 - Export the circuit to PennyLane, Qiskit, SVG or JSON. Export the laws to LaTeX, CSV or JSON.
 - Copy a link that contains the full circuit.
 - Send feedback to the author by email.
@@ -46,8 +49,11 @@ The menu **Laws for** selects the input:
 - **Input |0…0⟩, all observables:** the laws hold for one input state and for each observable.
 - **Input |0…0⟩, this readout only:** the laws hold for one input state and one readout.
 
-The laws hold for exact expectation values and for unitary circuits. Weight decay, hardware noise and shot noise break
-the laws. Adam keeps the frozen laws and the tied laws, but it breaks the combination laws.
+The laws hold for exact expectation values and for unitary circuits. Hardware noise and shot noise break the laws.
+Weight decay moves the angles, but the laws continue to give the full gradient of the loss.
+
+If the readout depends on the parameters, a circuit with *p* parameters has *p − 1* laws or less. The example **Maximum
+number of laws** has this maximum.
 
 ## PennyLane and Qiskit code
 

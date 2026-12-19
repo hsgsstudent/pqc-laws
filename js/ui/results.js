@@ -81,11 +81,12 @@ export class Results {
     let left = this.all ? Infinity : LIMIT;
     const take = (a) => { const b = a.slice(0, Math.max(0, left)); left -= b.length; return b; };
     const section = (k, title, text, kids) => h("section", { class: `laws ${k}` }, h("h3", null, h("i"), title), h("p", null, text), kids);
-    if (combos.length) out.push([combos, () => section("combination", `${combos.length} combination${combos.length === 1 ? "" : "s"}`, "Gradient descent keeps these sums constant. Adam and other optimizers that scale each coordinate do not.", h("ul", { class: "rows" }, take(combos).map((l) => h("li", { data: { l: idx.get(l) }, tabindex: 0 }, equation(l, r.names)))))]);
-    if (groups.length) out.push([groups, () => section("tied", `${r.laws.length - frozen.length - combos.length} tied`, "These angles always move together. The laws hold for gradient descent, and also for Adam.", h("ul", { class: "rows" }, take(groups).map(([g, i]) => h("li", { data: { g: i }, tabindex: 0 }, h("b", { class: "badge" }, letter(this.app.groupLetter.get(i))), h("span", { class: "eqs" }, g.slice(1).map(([b, s]) => equation({ v: [[g[0][0], 1], [b, -s]] }, r.names)))))))]);
-    if (frozen.length) out.push([frozen, () => section("frozen", `${frozen.length} frozen`, "Training never moves these angles, with each optimizer that has no weight decay. The readout does not depend on them.", h("ul", { class: "rows inline" }, take(frozen).map((l) => h("li", { data: { l: idx.get(l) }, tabindex: 0 }, equation(l, r.names)))))]);
+    if (combos.length) out.push([combos, () => section("combination", `${combos.length} combination${combos.length === 1 ? "" : "s"}`, "The same sum of the partial derivatives is always zero. Thus gradient descent keeps each sum constant.", h("ul", { class: "rows" }, take(combos).map((l) => h("li", { data: { l: idx.get(l) }, tabindex: 0 }, equation(l, r.names)))))]);
+    if (groups.length) out.push([groups, () => section("tied", `${r.laws.length - frozen.length - combos.length} tied`, "The partial derivatives of these angles are always equal or opposite. Thus the angles move together.", h("ul", { class: "rows" }, take(groups).map(([g, i]) => h("li", { data: { g: i }, tabindex: 0 }, h("b", { class: "badge" }, letter(this.app.groupLetter.get(i))), h("span", { class: "eqs" }, g.slice(1).map(([b, s]) => equation({ v: [[g[0][0], 1], [b, -s]] }, r.names)))))))]);
+    if (frozen.length) out.push([frozen, () => section("frozen", `${frozen.length} frozen`, "The partial derivatives of these angles are always zero. Thus training never moves the angles.", h("ul", { class: "rows inline" }, take(frozen).map((l) => h("li", { data: { l: idx.get(l) }, tabindex: 0 }, equation(l, r.names)))))]);
     const total = combos.length + groups.length + frozen.length;
-    return [out.map(([, f]) => f()), total > LIMIT && !this.all ? button(`Show all ${total} rows`, { class: "ghosted", onclick: () => { this.all = true; this.render(); } }) : null,
+    const most = r.q === r.p - 1 && r.p > 1 ? h("p", { class: "lead" }, "This is the maximum. If the readout depends on the parameters, a circuit with p parameters has p − 1 laws or less.") : null;
+    return [most, out.map(([, f]) => f()), total > LIMIT && !this.all ? button(`Show all ${total} rows`, { class: "ghosted", onclick: () => { this.all = true; this.render(); } }) : null,
       h("div", { class: "actions" }, button("Copy LaTeX", { onclick: () => copy(lawsToLatex(r, r.names), "The LaTeX text") }, "copy"), button("Copy text", { onclick: () => copy(r.laws.map((l) => `${lawText(l, r.names)} = const`).join("\n"), "The list of laws") }, "copy"))];
   }
 
@@ -98,7 +99,7 @@ export class Results {
     const inI = new Set(r.I), rest = r.R.map((row, b) => [b, row]).filter(([b]) => !inI.has(b)), shown = this.all ? rest : rest.slice(0, 60);
     const g = (i) => [h("span", { class: "fn" }, "∂"), mathName(r.names[i])];
     return [
-      h("p", { class: "lead" }, r.q ? ["Calculate only ", h("b", null, `${k} of ${r.p}`), " partial derivatives. The laws give the other ", h("b", null, String(r.p - k)), ". The result is the full gradient, thus Adam and all other optimizers give the same training."] : ["This circuit has no laws, thus all ", h("b", null, String(r.p)), " partial derivatives are necessary."]),
+      h("p", { class: "lead" }, r.q ? ["Calculate only ", h("b", null, `${k} of ${r.p}`), " partial derivatives. The laws give the other ", h("b", null, String(r.p - k)), ". The result is the full gradient. Adam and all other optimizers use it as before."] : ["This circuit has no laws, thus all ", h("b", null, String(r.p)), " partial derivatives are necessary."]),
       r.q && simple ? h("div", { class: "bars" }, [["all derivatives", 2 * r.p + 1, "full"], ["with the laws", 2 * k + 1, "less"]].map(([t, v, c]) => h("div", { class: `bar ${c}` }, h("span", null, t), h("i", { style: `--w:${(100 * v) / (2 * r.p + 1)}%` }), h("b", null, `${v}`))), h("p", null, "Circuit runs for one gradient and one loss value with the parameter-shift rule")) : null,
       h("h3", null, `Calculate these ${k}`), h("p", { class: "names" }, (this.all ? r.I : r.I.slice(0, 200)).map((i) => mathName(r.names[i])), r.I.length > 200 && !this.all ? ` … and ${r.I.length - 200} more` : null),
       rest.length ? [h("h3", null, `Get the other ${rest.length} from them`), h("p", { class: "quiet" }, "∂θ is the partial derivative of the loss with respect to θ."), h("ul", { class: "rows inline" }, shown.map(([b, row]) => h("li", { class: "rec" }, g(b), " = ", row.length ? row.map(([j, c], t) => [t ? (c < 0 ? " − " : " + ") : c < 0 ? "−" : "", coefText(c), coefText(c) ? " " : "", g(r.I[j])]) : "0"))), rest.length > shown.length ? button(`Show all ${rest.length}`, { class: "ghosted", onclick: () => { this.all = true; this.render(); } }) : null] : null,
@@ -112,19 +113,21 @@ export class Results {
     const st = this.app.store.state, o = this.options, t = this.app.training;
     if (st.n > MAX_TRAIN_QUBITS) return h("p", { class: "lead" }, `The training check simulates the circuit. Its limit is ${MAX_TRAIN_QUBITS} qubits.`);
     const seg = (key, id, text) => h("button", { type: "button", "aria-pressed": String(o[key] === id), onclick: () => { o[key] = id; this.app.runTraining(o); } }, text);
-    const out = [h("p", { class: "lead" }, "Train this circuit in the browser on a random teacher task, and measure how far each law moves."),
+    const out = [h("p", { class: "lead" }, "Train this circuit in the browser on a random teacher task.", r.q ? ` One run calculates all ${r.p} derivatives. The other run calculates ${r.p - r.q}, and the laws give the rest.` : ""),
       h("div", { class: "controls" }, h("div", { class: "seg", role: "group", "aria-label": "Optimizer" }, seg("optimizer", "sgd", "Gradient descent"), seg("optimizer", "adam", "Adam")),
         h("label", { class: "field small" }, h("span", null, "Learning rate"), h("input", { type: "number", step: "any", min: 0.0001, max: 5, value: o.lr, onkeydown: (e) => e.stopPropagation(), onchange: (e) => { const v = Number(e.target.value); if (v > 0 && v <= 5) o.lr = v; } })),
         button(t?.running ? "Stop" : "Train", { class: "primary", onclick: () => (t?.running ? this.app.stopTraining() : this.app.runTraining(o)) }, t?.running ? "stop" : "play"))];
     if (t?.running) out.push(h("p", { class: "quiet" }, t.text || "The training runs."));
     else if (t?.error) out.push(h("div", { class: "note bad" }, icon("warn"), h("p", null, t.error)));
     else if (t?.data) {
-      const d = t.data, last = (a) => a[a.length - 1], exact = r.laws.some((l) => l.kind !== "combination"), combo = r.laws.some((l) => l.kind === "combination");
+      const d = t.data, last = (a) => a[a.length - 1], max = (a) => a.reduce((x, y) => Math.max(x, y), 1e-17), k = r.p - r.q;
       const name = d.optimizer === "adam" ? "Adam" : "Gradient descent";
-      out.push(h("p", { class: "verdict" }, r.q ? [`${name}, ${d.steps} steps: the parameters move by up to `, h("b", null, sci(last(d.move))), exact ? [". The frozen and tied laws move by less than ", h("b", null, sci(Math.max(...d.exact, 1e-16))), ", which is numeric noise"] : "", combo ? [d.optimizer === "adam" ? ". Adam moves the combinations by " : ". The combinations move by ", h("b", null, sci(last(d.combination)))] : "", "."] : `${name}, ${d.steps} steps: the parameters move by up to ${sci(last(d.move))}. This circuit has no law.`),
-        lineChart({ title: "Distance from the start", log: true, series: [{ name: "parameters", values: d.move, cls: "move" }, ...(combo ? [{ name: "combination laws", values: d.combination, cls: "combination" }] : []), ...(exact ? [{ name: "frozen and tied laws", values: d.exact, cls: "frozen" }] : [])] }),
-        lineChart({ title: "Loss", log: Math.min(...d.loss) > 0 && Math.max(...d.loss) / Math.min(...d.loss) > 50, floor: 1e-20, series: [{ name: `all ${r.p} derivatives`, values: d.loss, cls: "move" }, ...(r.q ? [{ name: `${r.p - r.q} derivatives`, values: d.lossFew, cls: "tied", dash: true }] : [])] }),
-        r.q ? h("p", { class: "quiet" }, `The two runs end at the same parameters. The largest difference is ${sci(d.gap)}.`) : null);
+      const start = `${name}, ${d.steps} steps: `;
+      if (!r.q) out.push(h("p", { class: "verdict" }, `${start}the parameters move by up to ${sci(last(d.move))}. This circuit has no law.`));
+      else out.push(h("p", { class: "verdict" }, start, "the training with ", h("b", null, `${k} of ${r.p}`), " derivatives is equal to the training with all derivatives. The largest difference between the parameters is ", h("b", null, sci(d.gap)), ", which is numeric noise."),
+        h("p", { class: "quiet" }, `The parameters move by up to ${sci(last(d.move))}.`, d.optimizer === "sgd" ? ` The laws move by less than ${sci(max(d.drift))}.` : ""));
+      out.push(lineChart({ title: "Loss", log: Math.min(...d.loss) > 0 && Math.max(...d.loss) / Math.min(...d.loss) > 50, floor: 1e-20, series: [{ name: `all ${r.p} derivatives`, values: d.loss, cls: r.q ? "wide" : "move" }, ...(r.q ? [{ name: `${k} derivative${k === 1 ? "" : "s"} and the laws`, values: d.lossFew, cls: "move", dash: true }] : [])] }));
+      if (r.q) out.push(lineChart({ title: "Partial derivatives", log: true, series: [{ name: "largest derivative", values: d.size, cls: "move" }, { name: "error of the laws", values: d.error, cls: "wide" }] }));
     }
     return out;
   }
@@ -139,9 +142,11 @@ export class Results {
         : `The page calculates the gradients of random losses at random parameters. With probability one, these gradients span all directions in which training can move the parameters. The laws are the directions that are perpendicular to all of them. This result used ${r.samples} random gradients.`),
       r.residual !== null ? h("p", null, "Independent check: the page projects new random gradients on the laws. The largest relative value is ", h("b", null, sci(r.residual)), ".") : null,
       h("h3", null, "Three types of laws"),
-      h("ul", { class: "kinds" }, h("li", { class: "frozen" }, h("b", null, "Frozen. "), "One angle never moves."), h("li", { class: "tied" }, h("b", null, "Tied. "), "Two angles move together, with equal or opposite sign."), h("li", { class: "combination" }, h("b", null, "Combination. "), "A sum of three or more angles, or a sum with different weights, stays constant. Adam breaks this type, but the predictions of the model do not depend on it.")),
+      h("ul", { class: "kinds" }, h("li", { class: "frozen" }, h("b", null, "Frozen. "), "One angle never moves."), h("li", { class: "tied" }, h("b", null, "Tied. "), "Two angles move together, with equal or opposite sign."), h("li", { class: "combination" }, h("b", null, "Combination. "), "A sum of three or more angles, or a sum with different weights, stays constant.")),
+      h("h3", null, "Adam and other optimizers"),
+      h("p", null, "Each law is also a relation between the partial derivatives: the same combination of derivatives is zero at each point. Calculate p − q derivatives, and the laws give the full gradient. Adam and all other optimizers get the same gradient, thus the training does not change."),
       h("h3", null, "Limits"),
-      h("p", null, "The circuit must be unitary until the measurement, and the model must have exact expectation values. Weight decay, hardware noise and shot noise break the laws."),
+      h("p", null, "The circuit must be unitary until the measurement, and the model must have exact expectation values. Hardware noise and shot noise break the laws. Weight decay moves the angles, but the laws continue to give the full gradient of the loss."),
       h("p", { class: "quiet" }, `This calculation used ${r.ms < 1 ? "less than 1" : Math.round(r.ms)} ms in your browser. The page does not send your circuit to a server.`));
   }
   /** Show the parameters of one law in the strip and in the list. */
