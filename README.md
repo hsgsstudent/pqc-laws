@@ -1,5 +1,7 @@
 # PQC Laws
 
+**Open the page: <https://hsgsstudent.github.io/pqc-laws/>**
+
 PQC Laws is a web page that finds the conservation laws of a parameterized quantum circuit (PQC). You can draw the
 circuit with the mouse, or you can use PennyLane or Qiskit code. All calculations run in the browser. There is no server.
 
@@ -153,9 +155,9 @@ compares the unitaries and the observables. It also runs the exported code of 60
 If you change the small script in the `<head>` of `index.html`, calculate its SHA-256 value again. Then change the value
 in the `Content-Security-Policy` line. If the values are different, the browser does not run the script.
 
-## License and citation
+## License
 
-This repository does not have a license yet. Add a `LICENSE` file and the citation of the paper before you make the
-repository public. Without a license, other persons do not have permission to use the code.
+You can use the page freely. The source code does not have a license at this time, thus you do not have permission to copy
+or change it. A license will come later.
 
 The fonts IBM Plex and STIX Two have the SIL Open Font License. The folder `fonts/` contains the license texts.
