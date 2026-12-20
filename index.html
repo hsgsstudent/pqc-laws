@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta name="author" content="Viet Nguyen">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ft4QyYz/udWNdJigJshBDQQrCg4f/DjCFs4zRDgXXHg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ft4QyYz/udWNdJigJshBDQQrCg4f/DjCFs4zRDgXXHg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://abacus.jasoncameron.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
@@ -24,6 +24,7 @@
   <div class="id">
     <h1 class="brand"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path class="w" d="M2 10h28M2 22h28"/><rect class="a" x="5" y="5" width="9" height="10" rx="2.5"/><rect class="b" x="18" y="17" width="9" height="10" rx="2.5"/><path class="l" d="M14 10c5 0 3 12 8.5 12"/></svg><span>PQC Laws</span></h1>
     <p class="by">by <a href="https://hsgsstudent.github.io" target="_blank" rel="author noopener">Viet Nguyen</a> · <a href="https://www.linkedin.com/in/justviet/" target="_blank" rel="me noopener">LinkedIn</a></p>
+    <p class="visits" id="visits" hidden></p>
   </div>
   <nav class="tools" aria-label="Main">
     <details class="drop" id="menu-examples"><summary class="btn">Examples</summary><div class="menu"></div></details>

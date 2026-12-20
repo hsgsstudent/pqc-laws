@@ -87,6 +87,7 @@ input[type="number"] { width: 74px; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; }
 .brand { display: flex; align-items: center; gap: 10px; font: 600 17px/1 var(--sans); letter-spacing: -.01em; white-space: nowrap; }
 .id { display: flex; align-items: center; gap: 6px 14px; min-width: 0; } .by { font-size: 13px; color: var(--ink3); white-space: nowrap; } .by a { color: var(--ink2); text-underline-offset: 3px; text-decoration-color: var(--line2); } .by a:hover { color: var(--ink); text-decoration-color: currentColor; }
+.visits { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--ink3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .brand .w { stroke: var(--wire); stroke-width: 1.5; } .brand rect { fill: var(--td); } .brand .l { fill: none; stroke: var(--td); stroke-width: 2; }
 .tools { display: flex; align-items: center; gap: 8px; }
 .app { flex: 1; min-height: 0; display: grid; grid-template-columns: 236px minmax(0, 1fr) 392px; gap: 10px; padding: 0 10px 10px; }
@@ -222,7 +223,7 @@ dialog { border: 1px solid var(--line); border-radius: 12px; padding: 0; backgro
   .stage { min-height: 320px; }
 }
 @media (max-width: 760px) {
-  .top { padding: 8px 10px; flex-wrap: wrap; } .tools { gap: 6px; } .tools .btn { padding: 0 9px; }
+  .top { padding: 8px 10px; flex-wrap: wrap; } .id { flex-wrap: wrap; row-gap: 2px; } .tools { gap: 6px; } .tools .btn { padding: 0 9px; }
   .app, .with-code .app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "center" "left" "right"; gap: 8px; padding: 0 6px 8px; } .left { max-height: none; } .with-code .left { order: -1; }
   .with-code .app { grid-template-areas: "left" "center" "right"; }
   .stage { min-height: 230px; } #scroller { padding-bottom: 56px; } .toolbar { gap: 8px; } .toolbar .field.inline { flex: 1 1 100%; order: 5; } .toolbar .field.inline select { flex: 1; }
@@ -230,4 +231,5 @@ dialog { border: 1px solid var(--line); border-radius: 12px; padding: 0; backgro
   .btn, .icon-btn { height: 36px; } #inspector { max-height: none; } #inspector > .actions { margin-left: 0; } .menu { position: fixed; top: 56px; left: 6px; right: 6px; max-width: none; width: auto; } .editor { min-height: 300px; }
   .armed-note { white-space: normal; width: 92%; text-align: center; } .help dl { grid-template-columns: 1fr; gap: 2px; } .help dd { margin-bottom: 8px; }
 }
+@media (max-width: 400px) { .tools { flex-wrap: wrap; gap: 4px 2px; } .tools .btn { padding: 0 8px; } .tools .drop + .drop, .tools .drop + .btn { margin-left: 2px; } .tools .icon-btn { width: 32px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation-duration: 2s !important; scroll-behavior: auto !important; } }

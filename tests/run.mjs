@@ -9,7 +9,8 @@ import { normalise, toIR, serialise, deserialise, variablesOf, range, layout, in
 import { toPennyLane, toQiskit, lawsToLatex, lawsToCsv, lawsToJson, reducedCode } from "../js/codegen.js";
 import { encodeLink, decodeLink } from "../js/share.js";
 import { compose } from "../js/ui/feedback.js";
-import { FEEDBACK_EMAIL } from "../js/config.js";
+import { FEEDBACK_EMAIL, VISITS } from "../js/config.js";
+import { visitors } from "../js/ui/visits.js";
 
 let failed = 0, total = 0;
 function test(name, fn) {
@@ -137,6 +138,13 @@ await test("feedback email", () => {
   const long = compose({ to, type: "Problem", text: "a".repeat(5000), link: "b".repeat(9000) });
   same([long.mailto, long.gmail === null, long.body.length < 5200], [null, false, true], "long message");
   if (!/^[^@\s]+@[^@\s]+\.[a-z]+$/.test(FEEDBACK_EMAIL)) throw new Error("The address for feedback is not correct.");
+});
+await test("visitor counter", async () => {
+  const original = globalThis.fetch, calls = [];
+  const attempt = async (add, reply) => { globalThis.fetch = async (u) => { calls.push(u); return reply(); }; try { return await visitors(add); } catch { return "error"; } finally { globalThis.fetch = original; } };
+  same([await attempt(true, () => Response.json({ value: 7 })), await attempt(false, () => Response.json({ value: 7 }))], [7, 7], "numbers");
+  same(calls, ["hit", "get"].map((v) => `${VISITS.url}/${v}/${VISITS.name}`), "addresses");
+  for (const reply of [() => Response.json({ error: "Key not found" }, { status: 404 }), () => Response.json({ value: "<b>" }), () => new Response("x"), () => { throw new TypeError("no connection"); }]) same(await attempt(false, reply), "error", "incorrect answer");
 });
 console.log(`${total - failed} of ${total} tests are correct.`);
 process.exit(failed ? 1 : 0);

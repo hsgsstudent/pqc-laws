@@ -1,6 +1,7 @@
 // Copyright (c) 2026 hsgsstudent. All rights reserved. See the file LICENSE.
 // The application: it connects the circuit model, the panels and the calculation thread.
 import { Feedback } from "./ui/feedback.js";
+import { showVisitors } from "./ui/visits.js";
 import { $, h, icon, toast, download, letter } from "./ui/dom.js";
 import { Canvas } from "./ui/canvas.js";
 import { Palette } from "./ui/palette.js";
@@ -33,6 +34,7 @@ class App {
     this.chrome(); this.keys();
   }
   async start() {
+    showVisitors($("#visits"), memory);
     const hash = location.hash.startsWith("#c=") ? location.hash.slice(3) : null;
     let state = null;
     if (hash) { try { state = deserialise(await decodeLink(hash)); } catch { toast("The link does not have a correct circuit.", true); } history.replaceState(null, "", location.pathname + location.search); }

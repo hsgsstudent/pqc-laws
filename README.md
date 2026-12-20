@@ -77,7 +77,10 @@ If the page cannot use a part of the code, it shows a message with the line numb
 
 ## Privacy and external files
 
-- The page does not send the circuit or the code to a server. It has no cookies and no statistics.
+- The page does not send the circuit or the code to a server. It has no cookies.
+- The page shows the number of visitors. The free service [Abacus](https://github.com/JasonLovesDoggo/abacus) keeps this
+  number. Your browser sends one request to it, and the request does not contain the circuit. Each browser counts one
+  time.
 - The feedback form writes an email, and you send it from your own mailbox. The email contains a link to your circuit
   only if you select this option.
 - The browser keeps the last circuit in its local storage.
@@ -104,10 +107,10 @@ js/
 ├── expr.js, gates.js    expressions for angles, and the gate library
 ├── blocks.js            blocks, readouts and examples
 ├── codegen.js           PennyLane, Qiskit, LaTeX, CSV and JSON text
-├── config.js            the email address for feedback
+├── config.js            the email address for feedback and the name of the visitor counter
 ├── importer.js, py-worker.js   the connection to Python
 ├── engine/              Pauli strings, Clifford gates, simulator, law finder and training
-└── ui/                  circuit editor, palette, inspector, results, code editor and feedback form
+└── ui/                  circuit editor, palette, inspector, results, code editor, feedback form and visitor counter
 py/                      replacement libraries that record PennyLane and Qiskit code
 tests/
 ├── run.mjs              tests of the engine, the model and the exports
@@ -136,6 +139,12 @@ Each push to `main` runs the tests and updates the page. If a test fails, the pa
 ### How to change the address for feedback
 
 Change `FEEDBACK_EMAIL` in `js/config.js`. If the address is empty, the page does not show the feedback form.
+
+### How the visitor counter operates
+
+The name of the counter is in `VISITS` in `js/config.js`. To start from zero again, change the name. The counter operates
+only on the published page, and it does not count automatic browsers. Abacus deletes a counter that gets no new visitor for
+approximately 168 days. If the service does not answer, the page does not show the number.
 
 ### Tests
 
