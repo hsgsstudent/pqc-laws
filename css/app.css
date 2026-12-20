@@ -231,5 +231,5 @@ dialog { border: 1px solid var(--line); border-radius: 12px; padding: 0; backgro
   .btn, .icon-btn { height: 36px; } #inspector { max-height: none; } #inspector > .actions { margin-left: 0; } .menu { position: fixed; top: 56px; left: 6px; right: 6px; max-width: none; width: auto; } .editor { min-height: 300px; }
   .armed-note { white-space: normal; width: 92%; text-align: center; } .help dl { grid-template-columns: 1fr; gap: 2px; } .help dd { margin-bottom: 8px; }
 }
-@media (max-width: 400px) { .tools { flex-wrap: wrap; gap: 4px 2px; } .tools .btn { padding: 0 8px; } .tools .drop + .drop, .tools .drop + .btn { margin-left: 2px; } .tools .icon-btn { width: 32px; } }
+@media (max-width: 400px) { .tools { flex-wrap: wrap; gap: 4px 2px; } .tools .btn { padding: 0 6px; } .tools .drop + .drop, .tools .drop + .btn { margin-left: 2px; } .tools .icon-btn { width: 30px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation-duration: 2s !important; scroll-behavior: auto !important; } }
