@@ -52,6 +52,20 @@ function oneClass(o, f) {
     if (a === 1) o.push(...range(4).map((q) => fixed("H", [q])));
   }
 }
+/** A quantum convolutional neural network.  Each convolution block has 15 parameters.  Each pooling block has 2 parameters, and
+ *  its first qubit is the control.  The number of active qubits decreases from 10 to 1. */
+function qcnn(o, f) {
+  const gate = (g, ...w) => makeOp(g, w, f);
+  const conv = (a, b) => o.push(gate("U3", a), gate("U3", b), fixed("CNOT", [a, b]), gate("RY", a), gate("RZ", b), fixed("CNOT", [b, a]), gate("RY", a), fixed("CNOT", [a, b]), gate("U3", a), gate("U3", b));
+  const pool = (a, b) => o.push(gate("CRZ", a, b), fixed("X", [a]), gate("CRX", a, b));
+  for (const [block, pairs] of [
+    [conv, ring(10).filter(([a]) => a % 2 === 0)], [conv, ring(10).filter(([a]) => a % 2)], [pool, [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9]]],
+    [conv, [[1, 3], [5, 7], [3, 5], [7, 9], [9, 1]]], [pool, [[1, 5], [3, 7], [5, 9]]],
+    [conv, [[5, 7], [7, 9], [9, 5]]], [pool, [[5, 7], [7, 9]]],
+    [conv, [[7, 9], [9, 7]]], [pool, [[7, 9]]],
+  ]) for (const [a, b] of pairs) block(a, b);
+  o.push(gate("RX", 9), gate("RY", 9), gate("RZ", 9));
+}
 export const EXAMPLES = [
   { id: "strong", name: "Strongly entangling layers", note: "4 qubits, 3 layers, Z on all", make: () => build(4, (o, f) => rep(3, (l) => o.push(...strongLayer(4, f, l))), "zz") },
   { id: "most", name: "Maximum number of laws", note: "4 qubits, 11 laws for 12 parameters", make: () => build(4, oneClass, "z1") },
@@ -67,5 +81,6 @@ export const EXAMPLES = [
     make: () => build(4, (o, f) => { rep(2, (l) => o.push(...strongLayer(4, f, l))); o.push(...BLOCKS.find((b) => b.id === "rot").make(4, f)); }, { kind: "pauli", outputs: [chain(4).flatMap(([a, b]) => ["X", "Y"].map((c) => [1, [[a, c], [b, c]]]))] }),
   },
   { id: "sqrt", name: "Gates that are not Clifford", note: "√iSWAP ring, 4 qubits", make: () => build(4, (o, f) => rep(2, () => { o.push(...range(4).map((q) => makeOp("Rot", [q], f))); o.push(...ring(4).map((w) => fixed("SISWAP", w))); }), "zz") },
+  { id: "qcnn", name: "Convolutional network (QCNN)", note: "10 qubits, 325 parameters, bit of the last qubit", make: () => build(10, qcnn, { kind: "probs", wires: [9] }) },
   { id: "large", name: "A large circuit", note: "20 qubits, 10 layers, 600 parameters", make: () => build(20, (o, f) => rep(10, (l) => o.push(...strongLayer(20, f, l))), "zz") },
 ];

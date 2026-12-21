@@ -102,7 +102,8 @@ await test("p - q derivatives give the same training", () => {
     }
   }
 });
-await test("example circuits", () => { const q = Object.fromEntries(EXAMPLES.map((e) => { const r = analyse(toIR(normalise(e.make()))); return [e.id, [r.p, r.q, r.status]]; })); same([q.strong, q.most, q.reupload, q.xy, q.large], [[36, 17, "complete"], [12, 11, "complete"], [36, 8, "complete"], [36, 3, "complete"], [600, 41, "complete"]], "p, q and status"); same(Object.values(q).every(([p, n]) => n <= p - 1), true, "maximum p - 1"); });
+const solved = new Map();                                // the results of the examples, for two tests
+await test("example circuits", () => { const q = Object.fromEntries(EXAMPLES.map((e) => { const r = analyse(toIR(normalise(e.make()))); solved.set(e.id, r); return [e.id, [r.p, r.q, r.status]]; })); same([q.strong, q.most, q.reupload, q.xy, q.qcnn, q.large], [[36, 17, "complete"], [12, 11, "complete"], [36, 8, "complete"], [36, 3, "complete"], [325, 30, "complete"], [600, 41, "complete"]], "p, q and status"); same(Object.values(q).every(([p, n]) => n <= p - 1), true, "maximum p - 1"); });
 await test("text of expressions", () => {
   const R = rng(3), leaf = () => [["p", `θ${1 + R.int(3)}`], ["d", "x1"], 1 / 3, -2, Math.PI / 4, 2 * Math.PI, 0.3, 1.7320508][R.int(8)];
   const make = (d) => { const u = R.u(); return d < 1 || u < 0.3 ? leaf() : u < 0.5 ? add(make(d - 1), make(d - 1)) : u < 0.75 ? mul(make(d - 1), make(d - 1)) : u < 0.85 ? ["/", make(d - 1), make(d - 1)] : u < 0.92 ? ["^", make(d - 1), 2] : ["f", "sin", make(d - 1)]; };
@@ -125,7 +126,7 @@ await test("incorrect files give an error", () => {
 await test("position of a new gate", () => { const s = normalise({ n: 3, wires: null, setting: "operator", readout: Zn(3), ops: [{ g: "H", w: [0], a: [] }, { g: "CNOT", w: [0, 1], a: [] }, { g: "H", w: [2], a: [] }] }); same(layout(s.ops, 3).col, [0, 1, 0], "columns"); same([insertionIndex(s.ops, 3, 1, [0]), insertionIndex(s.ops, 3, 2, [0]), insertionIndex(s.ops, 3, 0, [2])], [1, 3, 2], "positions"); });
 await test("exports contain all parts", () => {
   for (const e of EXAMPLES) {
-    const s = normalise(e.make()), r = analyse(toIR(s)), names = variablesOf(s.ops).params;
+    const s = normalise(e.make()), r = solved.get(e.id), names = variablesOf(s.ops).params;
     for (const t of [toPennyLane(s), toQiskit(s), lawsToLatex(r, names), lawsToCsv(r, names), lawsToJson(r, names), reducedCode(s, r)]) if (/undefined|NaN|\[object/.test(t)) throw new Error(`${e.id}: ${t.match(/.*(undefined|NaN|\[object).*/)[0]}`);
     same(JSON.parse(lawsToJson(r, names)).laws.length, r.q, e.id);
   }

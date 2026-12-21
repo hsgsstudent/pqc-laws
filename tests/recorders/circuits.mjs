@@ -48,7 +48,7 @@ function exported() {
     sim.setAngles(theta, x);
     circuits.push({ pennylane: toPennyLane(s), qiskit: toQiskit(s), theta, x, readout, ...unitary(sim, n) });
   }
-  const reduced = EXAMPLES.filter((e) => e.id !== "large").map((e) => { const s = normalise(e.make()), r = analyse(toIR(s)); return { id: e.id, pennylane: toPennyLane(s), code: reducedCode(s, r), p: r.p, q: r.q }; });
+  const reduced = EXAMPLES.filter((e) => !["qcnn", "large"].includes(e.id)).map((e) => { const s = normalise(e.make()), r = analyse(toIR(s)); return { id: e.id, pennylane: toPennyLane(s), code: reducedCode(s, r), p: r.p, q: r.q }; });
   return { circuits, reduced };
 }
 
